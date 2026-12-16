@@ -1,0 +1,6 @@
+{
+  "name": "Blaze Store",
+  "description": "High-contrast modern editorial multi-brand storefront in Nigerian Naira featuring instant search, interactive Fit & Size Finder, product quick-view, slide-over shopping bag, and persistent customer order history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

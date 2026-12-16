@@ -1,0 +1,355 @@
+{
+  "entities": {
+    "FitProfile": {
+      "title": "FitProfile",
+      "description": "Saved customer sizing preferences calculated by the Blaze Fit Finder.",
+      "type": "object",
+      "properties": {
+        "apparelSize": {
+          "type": "string",
+          "enum": ["XS", "S", "M", "L", "XL", "XXL"],
+          "maxLength": 8
+        },
+        "shoeSize": {
+          "type": "string",
+          "enum": ["EU 37", "EU 38", "EU 39", "EU 40", "EU 41", "EU 42", "EU 43", "EU 44", "EU 45", "EU 46"],
+          "maxLength": 10
+        },
+        "fitPreference": {
+          "type": "string",
+          "enum": ["Slim", "Regular", "Relaxed"],
+          "maxLength": 16
+        },
+        "heightCm": {
+          "type": "number"
+        },
+        "weightKg": {
+          "type": "number"
+        },
+        "footLengthCm": {
+          "type": "number"
+        }
+      },
+      "required": ["apparelSize", "shoeSize", "fitPreference"]
+    },
+    "ShippingAddress": {
+      "title": "ShippingAddress",
+      "description": "Customer delivery or pickup contact details in Nigeria.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 30
+        },
+        "street": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "city": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        }
+      },
+      "required": ["fullName", "phone", "street", "city", "state"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer account profile storing verified identity, saved fit preferences, and default shipping address.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "savedFit": {
+          "$ref": "#/entities/FitProfile"
+        },
+        "defaultAddress": {
+          "$ref": "#/entities/ShippingAddress"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Immutable customer order receipt stored in Naira (NGN) under the customer account.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 20,
+          "pattern": "^BLZ-[0-9]{4,8}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1-25) of purchased product line items."
+        },
+        "subtotalNgn": {
+          "type": "number"
+        },
+        "deliveryFeeNgn": {
+          "type": "number"
+        },
+        "totalNgn": {
+          "type": "number"
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["Express Delivery", "Hub Pickup"],
+          "maxLength": 32
+        },
+        "shippingAddress": {
+          "$ref": "#/entities/ShippingAddress"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Card Payment", "Bank Transfer", "Pay on Delivery"],
+          "maxLength": 32
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Paid", "Pay on Delivery"],
+          "maxLength": 24
+        },
+        "paymentProvider": {
+          "type": "string",
+          "enum": ["Paystack", "Paystack Sandbox", "Pay on Delivery"],
+          "maxLength": 32
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Confirmed", "Preparing Dispatch"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "userId",
+        "items",
+        "subtotalNgn",
+        "deliveryFeeNgn",
+        "totalNgn",
+        "deliveryMethod",
+        "shippingAddress",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved product reference bookmarked by an authenticated customer.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "userId", "addedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Storefront merchandise item managed by store administrators.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "enum": ["Women", "Men", "Sports", "Home", "Beauty", "Jewellery", "Tech"],
+          "maxLength": 20
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "sizeType": {
+          "type": "string",
+          "enum": ["apparel", "footwear", "one-size"],
+          "maxLength": 16
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Available product sizes (1 to 20 sizes)."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Available color variants."
+        },
+        "priceNgn": {
+          "type": "number"
+        },
+        "compareAtNgn": {
+          "type": "number"
+        },
+        "rating": {
+          "type": "number"
+        },
+        "reviewCount": {
+          "type": "integer"
+        },
+        "inStock": {
+          "type": "boolean"
+        },
+        "stockCount": {
+          "type": "integer"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "fitNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "visualVariant": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "tag": {
+          "type": "string",
+          "enum": ["New Arrival", "Limited Run", "Best Seller"],
+          "maxLength": 24
+        },
+        "featuredRank": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "brand",
+        "department",
+        "category",
+        "sizeType",
+        "sizes",
+        "colors",
+        "priceNgn",
+        "inStock",
+        "stockCount",
+        "description",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Public storefront catalog documents readable by all customers and writable only by authorized admins."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only customer profile, saved Fit Finder measurements, and default Nigerian shipping address."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer order history and itemized Naira receipts scoped strictly to the owning user."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": { "$ref": "#/entities/WishlistItem" },
+      "description": "Customer wishlist entries scoped strictly to the owning user."
+    }
+  }
+}
